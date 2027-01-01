@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#3f684c">
+    <title>Sunshine Meadow · Multiplayer Farm</title>
+    <style>
+        :root {
+            --forest: #35563d;
+            --sage: #557d59;
+            --sage-soft: #e8f0df;
+            --cream: #fffaf0;
+            --paper: #fffdf8;
+            --gold: #e8b64a;
+            --brown: #855a3a;
+            --line: #e0d8c5;
+            --muted: #738170;
+            --shadow: 0 18px 48px rgba(54, 78, 54, .15);
+        }
+
+        * { box-sizing: border-box; }
+        html { min-width: 320px; }
+        body { margin: 0; min-width: 320px; min-height: 100vh; overflow-x: hidden; color: var(--forest); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #edf2e4; }
+        button, input { font: inherit; }
+        button { cursor: pointer; }
+        .screen { min-height: 100vh; padding: clamp(14px, 3vw, 32px); }
+        .hidden { display: none !important; }
+
+        /* Welcome screen */
+        .lobby { display: grid; place-items: center; position: relative; isolation: isolate; background: radial-gradient(circle at 15% 12%, #fffdf7 0, #f3f0df 42%, #d5e4ce 100%); }
+        .lobby::before, .lobby::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; }
+        .lobby::before { width: 340px; height: 340px; top: -125px; right: -90px; background: rgba(231, 188, 82, .35); }
+        .lobby::after { width: 420px; height: 180px; left: -130px; bottom: -60px; background: rgba(115, 164, 100, .22); transform: rotate(-12deg); }
+        .lobby-card { width: min(100%, 780px); display: grid; grid-template-columns: 1.05fr .95fr; overflow: hidden; border: 1px solid rgba(255,255,255,.8); border-radius: 30px; background: rgba(255,250,240,.94); box-shadow: var(--shadow); }
+        .lobby-art { min-height: 460px; padding: clamp(28px, 5vw, 52px); display: flex; flex-direction: column; justify-content: flex-end; position: relative; overflow: hidden; color: #fffdf4; background: linear-gradient(160deg, #a6cb80 0%, #6c9a65 58%, #426849 100%); }
+        .lobby-art::before { content: ""; position: absolute; width: 210px; height: 210px; top: -70px; right: -45px; border-radius: 50%; background: rgba(255, 230, 121, .75); box-shadow: -280px 365px 0 62px rgba(238, 246, 203, .18); }
+        .lobby-art::after { content: "✦  ·  ✿  ·  ✦"; position: absolute; right: 24px; bottom: 27px; color: rgba(255,255,255,.5); letter-spacing: 8px; font-size: 14px; }
+        .sunflower-logo { position: relative; display: block; width: clamp(68px, 11vw, 88px); aspect-ratio: 1; margin-bottom: 14px; border: 4px solid #fff8df; border-radius: 50%; background: repeating-conic-gradient(from -8deg, #f8d763 0 13deg, #e8b64a 13deg 23deg); box-shadow: 0 7px 0 rgba(53,86,61,.2), inset 0 0 0 4px rgba(255,250,240,.24); filter: drop-shadow(0 3px 3px rgba(53,86,61,.18)); transform: rotate(-4deg); }
+        .sunflower-logo::before { content: ""; position: absolute; inset: 24%; border-radius: 50%; background: #855a3a; box-shadow: inset 0 0 0 4px #70482f; }
+        .sunflower-logo::after { content: "• ᴗ •"; position: absolute; inset: 31% 18%; z-index: 1; color: #fff0bd; font-size: clamp(10px, 2vw, 15px); font-weight: 900; letter-spacing: -.12em; text-align: center; white-space: nowrap; }
+        .lobby-art h1 { position: relative; margin: 0 0 14px; font-size: clamp(42px, 7vw, 68px); line-height: .9; letter-spacing: -.055em; }
+        .lobby-art p { position: relative; max-width: 330px; margin: 0; color: #f2f7e8; line-height: 1.65; }
+        .lobby-form { padding: clamp(28px, 5vw, 48px) clamp(24px, 5vw, 42px); display: flex; flex-direction: column; justify-content: center; }
+        .eyebrow { color: var(--sage); font-size: 12px; font-weight: 850; text-transform: uppercase; letter-spacing: .14em; }
+        .lobby-form h2 { margin: 9px 0 10px; font-size: clamp(26px, 4vw, 34px); letter-spacing: -.035em; }
+        .lobby-form p { color: var(--muted); line-height: 1.6; }
+        label { margin: 20px 0 8px; font-weight: 750; }
+        input { width: 100%; padding: 14px 15px; border: 1px solid var(--line); border-radius: 13px; color: var(--forest); background: var(--paper); outline: none; transition: border-color .2s, box-shadow .2s; }
+        input::placeholder { color: #a5aa9b; }
+        input:focus { border-color: #82a96c; box-shadow: 0 0 0 4px rgba(130,169,108,.18); }
+        .primary-button { margin-top: 13px; padding: 14px 18px; border: 0; border-radius: 13px; color: white; font-weight: 800; background: linear-gradient(135deg, #638d61, #4d7656); box-shadow: 0 6px 0 #3c6147; transition: transform .15s, box-shadow .15s, filter .15s; }
+        .primary-button:hover { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 7px 0 #3c6147; }
+        .primary-button:active { transform: translateY(3px); box-shadow: 0 3px 0 #3c6147; }
+        .form-message { min-height: 20px; margin: 9px 0 0 !important; color: #a5533b !important; font-size: 13px; }
+
+        /* Game shell and HUD */
+        #game-screen { background: radial-gradient(circle at 12% 5%, #f8fbf0 0, #edf2e4 42%, #dce8d5 100%); }
+        .app-shell { width: min(100%, 1240px); margin: auto; }
+        .app-header { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin: 0 auto 16px; padding: 13px 16px; border: 1px solid rgba(255,255,255,.85); border-radius: 18px; background: rgba(255,250,240,.9); box-shadow: 0 10px 28px rgba(54,78,54,.1); }
+        .app-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .header-logo { flex: 0 0 auto; width: 52px; margin: 0; border-width: 3px; box-shadow: 0 4px 0 rgba(53,86,61,.16), inset 0 0 0 3px rgba(255,250,240,.22); }
+        .app-title h1 { margin: 0; overflow: hidden; font-size: clamp(25px, 4vw, 38px); letter-spacing: -.045em; text-overflow: ellipsis; white-space: nowrap; }
+        .app-title p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+        .header-actions { display: flex; align-items: center; gap: 9px; }
+        .player-chip { display: flex; align-items: center; gap: 8px; padding: 5px 10px 5px 5px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); }
+        .avatar-dot, .farmer-avatar { display: inline-grid; place-items: center; flex: 0 0 auto; width: 30px; height: 30px; border: 2px solid rgba(255,255,255,.9); border-radius: 50%; color: #fff; background: var(--avatar, var(--sage)); box-shadow: 0 2px 5px rgba(53,86,61,.2); font-size: 13px; font-weight: 850; }
+        .player-chip small { display: block; color: var(--muted); font-size: 10px; line-height: 1; }
+        .player-chip strong { display: block; max-width: 120px; overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+        .connection-badge { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 999px; color: var(--sage); background: var(--sage-soft); font-size: 12px; font-weight: 750; }
+        .connection-badge.offline { color: #a5533b; background: #f8e6dc; }
+        .connection-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+        .leave-button { padding: 10px 14px; border: 1px solid var(--line); border-radius: 11px; color: var(--forest); background: rgba(255,250,240,.82); font-weight: 750; transition: background .2s, transform .2s; }
+        .leave-button:hover { background: white; transform: translateY(-1px); }
+        .header-tool { padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; color: var(--forest); background: var(--paper); font-size: 13px; font-weight: 750; transition: background .2s, transform .2s; }
+        .header-tool:hover { background: var(--sage-soft); transform: translateY(-1px); }
+        .game-layout { display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: 18px; align-items: start; }
+        .game-hud { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-bottom: 12px; }
+        .hud-card { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 10px 12px; border: 1px solid rgba(255,255,255,.85); border-radius: 14px; background: rgba(255,250,240,.86); box-shadow: 0 8px 20px rgba(54,78,54,.08); transition: transform .2s, box-shadow .2s; }
+        .hud-card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(54,78,54,.12); }
+        .hud-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; color: var(--forest); background: var(--sage-soft); font-size: 12px; font-weight: 900; }
+        .hud-icon::before { content: ""; }
+        .hud-icon.farmer::before { width: 11px; height: 11px; border: 2px solid var(--sage); border-radius: 50%; box-shadow: 0 9px 0 -2px var(--sage); }
+        .hud-icon.coin::before { width: 11px; height: 11px; border: 2px solid var(--gold); border-radius: 50%; }
+        .hud-icon.people::before { width: 13px; height: 8px; border: 2px solid var(--sage); border-radius: 8px 8px 4px 4px; }
+        .hud-icon.status-icon::before { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+        .hud-card small { display: block; color: var(--muted); font-size: 10px; font-weight: 750; text-transform: uppercase; letter-spacing: .07em; }
+        .hud-card strong { display: block; overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+        .game-card, .side-card { border: 1px solid rgba(255,255,255,.82); border-radius: 22px; background: rgba(255,250,240,.95); box-shadow: var(--shadow); }
+        .game-card { position: relative; padding: clamp(10px, 2vw, 18px); overflow: hidden; }
+        .game-card::before { content: ""; position: absolute; top: 0; left: 28px; width: 110px; height: 4px; border-radius: 0 0 8px 8px; background: linear-gradient(90deg, var(--gold), #f2d681); }
+        .canvas-heading { display: flex; justify-content: space-between; align-items: center; margin: 0 3px 10px; color: var(--forest); font-size: 14px; font-weight: 800; }
+        .canvas-heading span { color: var(--muted); font-size: 11px; font-weight: 650; }
+        .game-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin: 0 3px 14px; }
+        .status { color: var(--sage); font-size: 14px; font-weight: 800; }
+        .status.offline { color: #a5533b; }
+        .stat-pills { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+        .pill { padding: 8px 11px; border: 1px solid #dce8d0; border-radius: 999px; color: var(--forest); background: var(--sage-soft); font-size: 13px; font-weight: 750; white-space: nowrap; }
+        #game-container { width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid rgba(53,86,61,.18); border-radius: 16px; background: #91c96b; box-shadow: inset 0 0 0 5px rgba(255,250,240,.12); }
+        #game-container canvas { display: block; width: 100% !important; height: 100% !important; }
+        .instructions { margin-top: 14px; padding: 13px 15px; border: 1px solid #dce8d0; border-radius: 14px; color: var(--muted); background: var(--sage-soft); font-size: 14px; line-height: 1.65; }
+        .instructions strong { color: var(--forest); }
+        .farm-guide-under-arena { margin-top: 14px; padding: 15px; border: 1px solid #dce8d0; border-radius: 15px; background: linear-gradient(135deg, #f3f7e9, #fffaf0); }
+        .farm-guide-under-arena h2 { margin: 0; color: var(--forest); font-size: 17px; }
+        .chat-panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .chat-panel-heading span { color: var(--muted); font-size: 11px; }
+        .side-column { position: sticky; top: 16px; }
+        .side-card { position: relative; padding: 18px; overflow: hidden; }
+        .side-card::before { content: ""; position: absolute; top: 0; left: 18px; width: 48px; height: 3px; border-radius: 0 0 6px 6px; background: var(--sage); }
+        .side-card:first-child::before { width: 74px; background: var(--gold); }
+        .side-card + .side-card { margin-top: 18px; }
+        .side-card h2 { display: flex; align-items: center; gap: 7px; margin: 0 0 14px; font-size: 18px; letter-spacing: -.02em; }
+        .section-kicker { margin: -8px 0 12px; color: var(--muted); font-size: 12px; }
+        #scores { display: grid; gap: 8px; }
+        .leader-row { display: grid; grid-template-columns: 25px 30px minmax(0, 1fr) auto; align-items: center; gap: 7px; padding: 8px 9px; border: 1px solid transparent; border-radius: 11px; color: var(--forest); background: #fff8df; font-size: 13px; }
+        .leader-row:first-child { border-color: rgba(232,182,74,.5); background: #ffefb7; font-weight: 800; }
+        .leader-rank { color: var(--brown); font-weight: 900; }
+        .leader-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .leader-score { color: var(--brown); font-weight: 850; white-space: nowrap; }
+        #online-farmers { display: grid; gap: 7px; }
+        .online-row { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 10px; background: #f2f5e9; }
+        .online-row strong { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+        .online-row small { margin-left: auto; color: var(--sage); font-size: 10px; font-weight: 800; }
+        .status-card { color: var(--muted); line-height: 1.6; }
+        .farm-toolbar { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 10px; border: 1px solid #e5dcc8; border-radius: 12px; background: #f3e8d1; }
+        .tool-slot { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid #c9aa7d; border-radius: 8px; color: var(--brown); background: rgba(255,250,240,.75); font-size: 11px; font-weight: 850; }
+        .toolbar-label { margin-left: auto; color: #8b765d; font-size: 11px; font-weight: 700; }
+        .event-feed { display: grid; gap: 6px; max-height: 126px; overflow: auto; margin-bottom: 12px; }
+        .event-item { padding: 7px 9px; border-left: 3px solid var(--gold); border-radius: 7px; color: var(--muted); background: #f7f3e8; font-size: 12px; line-height: 1.35; }
+        .chat-form { display: flex; gap: 6px; margin-top: 9px; }
+        .chat-form input { min-width: 0; padding: 9px 10px; font-size: 12px; }
+        .chat-send { padding: 8px 10px; border: 0; border-radius: 9px; color: #fff; background: var(--sage); font-weight: 750; }
+        .chat-messages { display: grid; gap: 5px; max-height: 120px; overflow: auto; }
+        .chat-messages:empty::before { content: "No messages yet. Say hello!"; color: var(--muted); font-size: 12px; }
+        .chat-message { color: var(--muted); font-size: 12px; line-height: 1.35; }
+        .chat-message strong { color: var(--forest); }
+        .emote-row { display: flex; gap: 6px; margin-top: 10px; }
+        .emote-button { width: 32px; height: 30px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+        .minimap-wrap { padding: 8px; border-radius: 12px; background: #e5efd9; }
+        #minimap { display: block; width: 100%; height: auto; border-radius: 8px; background: #8fbe70; }
+        .help-modal { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 18px; background: rgba(36,57,41,.46); }
+        .help-modal.hidden { display: none; }
+        .help-card { width: min(100%, 430px); padding: 24px; border: 1px solid rgba(255,255,255,.8); border-radius: 20px; background: var(--cream); box-shadow: var(--shadow); }
+        .help-card h2 { margin: 0 0 12px; }
+        .help-card li { margin: 8px 0; color: var(--muted); }
+        .help-close { margin-top: 12px; padding: 9px 13px; border: 0; border-radius: 9px; color: #fff; background: var(--sage); font-weight: 750; }
+        .achievement-toast { position: fixed; right: 18px; bottom: 18px; z-index: 25; max-width: 280px; padding: 13px 16px; border: 1px solid rgba(232,182,74,.55); border-radius: 13px; color: var(--forest); background: #fff2bd; box-shadow: var(--shadow); font-size: 13px; font-weight: 750; opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .2s, transform .2s; }
+        .achievement-toast.visible { opacity: 1; transform: translateY(0); }
+        .winner-overlay { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 18px; background: rgba(36,57,41,.58); }
+        .winner-overlay.hidden { display: none; }
+        .winner-card { width: min(100%, 460px); padding: 30px; border: 2px solid rgba(232,182,74,.65); border-radius: 22px; color: var(--forest); background: var(--cream); box-shadow: var(--shadow); text-align: center; }
+        .winner-card h2 { margin: 0 0 10px; color: var(--brown); font-size: clamp(28px, 6vw, 42px); letter-spacing: .02em; }
+        .winner-card p { margin: 9px 0; color: var(--muted); font-size: 16px; line-height: 1.5; }
+        .winner-card strong { color: var(--forest); }
+        .winner-play-again { margin-top: 16px; padding: 11px 18px; border: 0; border-radius: 10px; color: #fff; background: var(--sage); box-shadow: 0 4px 0 #3c6147; font-weight: 800; cursor: pointer; }
+        .winner-play-again:hover { filter: brightness(1.06); }
+        .touch-controls { display: none; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 40px); gap: 5px; justify-content: center; margin-top: 13px; }
+        .touch-controls button { border: 1px solid var(--line); border-radius: 10px; color: var(--forest); background: var(--paper); font-size: 18px; touch-action: none; }
+        .touch-controls button:active { background: var(--sage-soft); transform: scale(.96); }
+        .touch-controls button:nth-child(1) { grid-column: 2; }
+        .touch-controls button:nth-child(2) { grid-column: 1; grid-row: 2; }
+        .touch-controls button:nth-child(3) { grid-column: 2; grid-row: 2; }
+        .touch-controls button:nth-child(4) { grid-column: 3; grid-row: 2; }
+
+        @media (max-width: 900px) {
+            .game-layout { grid-template-columns: minmax(0, 1fr) 250px; gap: 13px; }
+            .side-column { position: static; }
+            .side-card { padding: 15px; }
+        }
+        @media (max-width: 760px) {
+            .lobby-card { grid-template-columns: 1fr; }
+            .lobby-art { min-height: 265px; }
+            .game-layout { grid-template-columns: 1fr; }
+            .side-column { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+            .side-card + .side-card { margin-top: 0; }
+            .touch-controls { display: grid; }
+            .game-hud { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 520px) {
+            .screen { padding: 11px; }
+            .app-header { align-items: flex-start; }
+            .header-logo { width: 42px; }
+            .app-title p { display: none; }
+            .app-title h1 { font-size: 25px; }
+            .leave-button { padding: 9px 10px; font-size: 13px; }
+            .header-actions { gap: 5px; }
+            .player-chip { display: none; }
+            .connection-badge { padding: 8px; }
+            .connection-badge .connection-label { display: none; }
+            .header-tool { padding: 8px; font-size: 12px; }
+            .game-card { padding: 9px; border-radius: 17px; }
+            .game-toolbar { align-items: flex-start; }
+            .stat-pills { justify-content: flex-start; }
+            .side-column { display: block; }
+            .side-card + .side-card { margin-top: 12px; }
+            .game-hud { gap: 7px; }
+            .hud-card { padding: 8px; }
+            .hud-card small { font-size: 9px; }
+        }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+    </style>
+</head>
+<body>
+    <section id="lobby-screen" class="screen lobby">
+        <div class="lobby-card">
+            <div class="lobby-art"><div class="sunflower-logo" aria-label="Sunshine Meadow logo"></div><h1>Sunshine<br>Meadow</h1><p>A cozy shared farm where every friendship and shiny coin counts.</p></div>
+            <form id="join-form" class="lobby-form">
+                <span class="eyebrow">Welcome, farmer</span>
+                <h2>Ready to join the farm?</h2>
+                <p>Choose a name, meet the other farmers, and explore the meadow together.</p>
+                <label for="player-name">Your farmer name</label>
+                <input id="player-name" maxlength="16" autocomplete="nickname" placeholder="e.g. Sunny" required>
+                <p id="form-message" class="form-message" aria-live="polite"></p>
+                <button class="primary-button" type="submit">Join Farm</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="game-screen" class="screen hidden">
+        <div class="app-shell">
+            <header class="app-header">
+                <div class="app-title"><div class="sunflower-logo header-logo" aria-label="Sunshine Meadow logo"></div><div><h1>Sunshine Meadow</h1><p>Grow together, one coin at a time.</p></div></div>
+                <div class="header-actions">
+                    <div class="player-chip"><span id="current-avatar" class="avatar-dot">F</span><span><small>Playing as</small><strong id="current-player-name">Farmer</strong></span></div>
+                    <div id="header-connection" class="connection-badge"><span class="connection-dot"></span><span id="header-connection-text" class="connection-label">Connecting</span></div>
+                    <button id="fullscreen-button" class="header-tool" type="button" aria-label="Toggle fullscreen">⛶</button>
+                    <button id="help-button" class="header-tool" type="button" aria-label="Open help">?</button>
+                    <button id="leave-button" class="leave-button" type="button">Leave farm</button>
+                </div>
+            </header>
+            <section class="game-hud" aria-label="Farm status">
+                <div class="hud-card"><span class="hud-icon farmer"></span><span><small>Farmer</small><strong id="hud-player-name">Farmer</strong></span></div>
+                <div class="hud-card"><span class="hud-icon coin"></span><span><small>Coins collected</small><strong id="hud-score">0 coins</strong></span></div>
+                <div class="hud-card"><span class="hud-icon people"></span><span><small>Online farmers</small><strong id="hud-farmers">Players: 0</strong></span></div>
+                <div class="hud-card"><span class="hud-icon status-icon"></span><span><small>Connection</small><strong id="hud-connection">Connecting</strong></span></div>
+            </section>
+            <main class="game-layout">
+                <section class="game-card">
+                    <div class="canvas-heading"><span>Meadow View</span><span>Explore · collect · grow together</span></div>
+                    <div id="game-container" aria-label="Sunshine Meadow game"></div>
+                    <div class="touch-controls" aria-label="Touch movement controls"><button type="button" data-direction="up" aria-label="Move up">▲</button><button type="button" data-direction="left" aria-label="Move left">◀</button><button type="button" data-direction="down" aria-label="Move down">▼</button><button type="button" data-direction="right" aria-label="Move right">▶</button></div>
+                    <div class="farm-toolbar" aria-label="Decorative farm toolbar"><span class="tool-slot">01</span><span class="tool-slot">02</span><span class="tool-slot">03</span><span class="tool-slot">04</span><span class="toolbar-label">Meadow tools</span></div>
+                    <section class="farm-guide-under-arena"><div class="chat-panel-heading"><h2>Farm chat</h2><span>Talk with online farmers</span></div><div id="chat-messages" class="chat-messages"></div><form id="chat-form" class="chat-form"><input id="chat-input" maxlength="120" placeholder="Say hello to the other farmers..." aria-label="Chat message"><button class="chat-send" type="submit">Send</button></form></section>
+                </section>
+                <aside class="side-column">
+                    <section class="side-card"><h2>Farm leaderboard</h2><p class="section-kicker">Top farmers by collected coins</p><div id="scores"><p>Waiting for players...</p></div></section>
+                    <section class="side-card"><h2>Online farmers</h2><p class="section-kicker">Friends currently exploring</p><div id="online-farmers"><p>Waiting for farmers...</p></div></section>
+                    <section class="side-card"><h2>Farm map</h2><div class="minimap-wrap"><canvas id="minimap" width="220" height="150" aria-label="Farm minimap"></canvas></div></section>
+                </aside>
+            </main>
+        </div>
+    </section>
+    <div id="help-modal" class="help-modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-title"><div class="help-card"><h2 id="help-title">How to play</h2><ul><li>Move with WASD or the arrow keys.</li><li>On mobile, use the movement pad.</li><li>Walk over golden coins to collect them.</li><li>Use chat and emotes to greet other farmers.</li><li>Keep an eye on the leaderboard and minimap.</li></ul><button id="help-close" class="help-close" type="button">Back to the meadow</button></div></div>
+    <div id="winner-overlay" class="winner-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="winner-title"><div class="winner-card"><h2 id="winner-title">FARM CHAMPION!</h2><p><strong id="winner-name"></strong> finished the round with <strong id="winner-score"></strong> coins.</p><p id="winner-message"></p><button id="play-again-button" class="winner-play-again" type="button">Play Again</button></div></div>
+    <div id="achievement-toast" class="achievement-toast" role="status"></div>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
+    <script src="game.js?v=winner-system-3"></script>
+</body>
+</html>

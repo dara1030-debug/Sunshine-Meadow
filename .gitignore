@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Environment and secrets
+.env
+.env.*
+
+# System files
+.DS_Store
+
+# VS Code settings
+.vscode/
+
+# Internal development instructions
+CODEX_INSTRUCTIONS.md
